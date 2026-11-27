@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3301</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&display=swap" rel="stylesheet">
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0078d7;
+      color: #ffffff;
+      font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      padding: 30px 24px;
+      user-select: none;
+    }
+
+    @keyframes glitchShake {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(-4px, 2px); }
+      50% { transform: translate(4px, -2px); }
+      75% { transform: translate(-2px, -3px); }
+      100% { transform: translate(0, 0); }
+    }
+
+    .glitch-hit {
+      animation: glitchShake 0.18s linear;
+    }
+
+    #bsod-screen {
+      max-width: 680px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .sad-face {
+      font-size: 5.5rem;
+      font-weight: 300;
+      line-height: 1.1;
+      margin-bottom: 24px;
+    }
+
+    .bsod-main {
+      font-size: 1.45rem;
+      font-weight: 300;
+      line-height: 1.45;
+      margin-bottom: 22px;
+    }
+
+    .bsod-percent {
+      font-size: 1.35rem;
+      font-weight: 300;
+      margin-bottom: 28px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bsod-code {
+      font-size: 0.85rem;
+      opacity: 0.9;
+      line-height: 1.5;
+    }
+
+    body.shutdown-mode {
+      background-color: #000000;
+      color: #000000;
+    }
+
+    body.shutdown-mode #bsod-screen,
+    body.shutdown-mode #cicada-screen {
+      display: none !important;
+    }
+
+    #cicada-screen {
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      width: 100%;
+    }
+
+    body.cicada-mode {
+      background-color: #000000;
+      color: #8a0303;
+    }
+
+    body.cicada-mode #bsod-screen {
+      display: none;
+    }
+
+    body.cicada-mode #cicada-screen {
+      display: flex;
+    }
+
+    .cicada-img {
+      width: 250px;
+      max-width: 78vw;
+      height: auto;
+      margin-bottom: 32px;
+      mix-blend-mode: lighten;
+    }
+
+    .gothic-text {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: 2rem;
+      line-height: 1.5;
+      max-width: 740px;
+      letter-spacing: 1px;
+      color: #8a0303;
+      text-shadow: 0 0 12px rgba(138, 3, 3, 0.45);
+    }
+
+    @media (max-width: 480px) {
+      .sad-face {
+        font-size: 4.2rem;
+      }
+      .bsod-main {
+        font-size: 1.2rem;
+      }
+      .gothic-text {
+        font-size: 1.6rem;
+      }
+      .cicada-img {
+        width: 200px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="bsod-screen">
+    <div class="sad-face">:(</div>
+    <p class="bsod-main">
+      Your PC ran into a problem and needs to restart. We're just collecting some error info, and then we'll restart for you.
+    </p>
+    <p class="bsod-percent"><span id="percent">0</span>% complete</p>
+    <p class="bsod-code">
+      Stop code: CRITICAL_PROCESS_DIED<br>
+      What failed: system32
+    </p>
+  </div>
+
+  <div id="cicada-screen">
+    <img src="cicada.jpg" alt="Cicada 3301" class="cicada-img">
+    <p id="display-text" class="gothic-text"></p>
+  </div>
+
+  <script>
+    (function () {
+      var percentEl = document.getElementById("percent");
+      var textEl = document.getElementById("display-text");
+
+      var mainMessage =
+        "Cicada3301,Watching you, regardless of the circumstances, location, or date. We are here. You dont have any scape.";
+
+      var phrases = [
+        "Eu vejo você",
+        "I see you",
+        "Te veo",
+        "我看见你",
+        "أراك",
+        "Je te vois"
+      ];
+
+      function triggerGlitch() {
+        document.body.classList.remove("glitch-hit");
+        void document.body.offsetWidth;
+        document.body.classList.add("glitch-hit");
+      }
+
+      // Trava simples no histórico para interceptar "voltar" do navegador
+      try {
+        history.pushState({ trap: true }, "", location.href);
+        window.addEventListener("popstate", function () {
+          history.pushState({ trap: true }, "", location.href);
+          triggerGlitch();
+        });
+      } catch (err) {}
+
+      // Tenta entrar em tela cheia no primeiro toque na tela
+      document.addEventListener("click", function (e) {
+        var link = e.target.closest ? e.target.closest("a") : null;
+        if (link) {
+          e.preventDefault();
+        }
+        triggerGlitch();
+
+        var root = document.documentElement;
+        if (!document.fullscreenElement && root.requestFullscreen) {
+          root.requestFullscreen().catch(function () {});
+        }
+      });
+
+      window.addEventListener("beforeunload", function (e) {
+        e.preventDefault();
+        e.returnValue = "";
+      });
+
+      var currentPercent = 0;
+
+      function tickPercent() {
+        percentEl.textContent = currentPercent;
+
+        if (currentPercent < 100) {
+          currentPercent += 1;
+          var delay = 35 + Math.floor(Math.random() * 30);
+          if (currentPercent === 31 || currentPercent === 74) {
+            delay += 220;
+          }
+          setTimeout(tickPercent, delay);
+        } else {
+          setTimeout(startShutdownPhase, 250);
+        }
+      }
+
+      function startShutdownPhase() {
+        document.body.classList.add("shutdown-mode");
+        setTimeout(function () {
+          document.body.classList.remove("shutdown-mode");
+          startCicadaPhase();
+        }, 1000);
+      }
+
+      function typeSequence(text, speed, onDone) {
+        var index = 0;
+        textEl.textContent = "";
+
+        function step() {
+          if (index < text.length) {
+            textEl.textContent += text.charAt(index);
+            index += 1;
+            setTimeout(step, speed);
+          } else if (onDone) {
+            onDone();
+          }
+        }
+        step();
+      }
+
+      function eraseSequence(speed, onDone) {
+        function step() {
+          var current = textEl.textContent;
+          if (current.length > 0) {
+            textEl.textContent = current.slice(0, -1);
+            setTimeout(step, speed);
+          } else if (onDone) {
+            onDone();
+          }
+        }
+        step();
+      }
+
+      function startPhrasesLoop(phraseIndex) {
+        var idx = phraseIndex % phrases.length;
+        typeSequence(phrases[idx], 110, function () {
+          setTimeout(function () {
+            eraseSequence(55, function () {
+              setTimeout(function () {
+                startPhrasesLoop(idx + 1);
+              }, 250);
+            });
+          }, 950);
+        });
+      }
+
+      function startCicadaPhase() {
+        document.body.classList.add("cicada-mode");
+        typeSequence(mainMessage, 55, function () {
+          setTimeout(function () {
+            eraseSequence(25, function () {
+              setTimeout(function () {
+                startPhrasesLoop(0);
+              }, 250);
+            });
+          }, 1600);
+        });
+      }
+
+      tickPercent();
+    })();
+  </script>
+
+</body>
+</html>
